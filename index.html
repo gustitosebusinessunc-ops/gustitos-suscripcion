@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suscripción a promociones - Pollería Gustitos</title>
+<style>
+  :root{
+    --bg:#fbf6ee; --card:#ffffff; --ink:#2b2118; --muted:#6b5b4d;
+    --accent:#b8470f; --accent-ink:#ffffff; --line:#e4d7c6; --ok:#1f6b3a; --err:#a4262c;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#1d1611; --card:#2a2019; --ink:#f4ebdf; --muted:#bfae9c; --accent:#e0743a; --accent-ink:#1d1611; --line:#43362b; --ok:#6fcf97; --err:#ff8a8f; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+  main{max-width:520px;margin:0 auto;padding:24px 16px 40px}
+  .notice{font-size:.85rem;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin-bottom:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 20px}
+  h1{font-size:1.5rem;line-height:1.2;margin:0 0 6px}
+  .lead{margin:0 0 20px;color:var(--muted)}
+  label,legend{display:block;font-weight:600;margin:16px 0 6px;font-size:.95rem}
+  .opt{font-weight:400;color:var(--muted)}
+  input[type=text],input[type=email],input[type=tel]{
+    width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);color:var(--ink)}
+  input:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+  fieldset{border:0;padding:0;margin:0}
+  .radios{display:flex;flex-wrap:wrap;gap:8px}
+  .radios label{display:flex;align-items:center;gap:8px;margin:0;font-weight:400;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;flex:1 1 30%}
+  .consent{display:flex;gap:10px;align-items:flex-start;margin-top:20px;font-weight:400;font-size:.9rem}
+  .consent input{margin-top:4px;width:18px;height:18px;flex:none}
+  button{margin-top:22px;width:100%;padding:14px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.6;cursor:wait}
+  .msg{margin-top:14px;font-size:.95rem}
+  .msg.ok{color:var(--ok)} .msg.err{color:var(--err)}
+  .small{font-size:.8rem;color:var(--muted);margin-top:16px}
+  .hp{position:absolute;left:-9999px;height:0;overflow:hidden}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <p class="notice">Proyecto académico de la Universidad Nacional de Cajamarca (curso E-Business). Este formulario es una simulación y no es un canal oficial de Pollería Gustitos.</p>
+
+  <section class="card" id="card">
+    <h1>Recibe el combo de la semana</h1>
+    <p class="lead">Suscríbete y te enviaremos una vez por semana el combo familiar y las promociones de Pollería Gustitos.</p>
+
+    <form id="form" novalidate>
+      <label for="nombre">Nombre</label>
+      <input type="text" id="nombre" name="nombre" autocomplete="name" required>
+
+      <label for="correo">Correo electrónico</label>
+      <input type="email" id="correo" name="correo" autocomplete="email" inputmode="email" required>
+
+      <label for="whatsapp">WhatsApp <span class="opt">(opcional)</span></label>
+      <input type="tel" id="whatsapp" name="whatsapp" autocomplete="tel" inputmode="tel" placeholder="9XXXXXXXX">
+
+      <label for="barrio">Barrio o zona</label>
+      <input type="text" id="barrio" name="barrio" required>
+
+      <fieldset>
+        <legend>¿Cómo sueles pedir?</legend>
+        <div class="radios">
+          <label><input type="radio" name="modalidad" value="Delivery" required> Delivery</label>
+          <label><input type="radio" name="modalidad" value="Salón"> Salón</label>
+          <label><input type="radio" name="modalidad" value="Ambos"> Ambos</label>
+        </div>
+      </fieldset>
+
+      <!-- Campo trampa contra bots: los humanos no lo ven -->
+      <div class="hp" aria-hidden="true">
+        <label>No llenar <input type="text" name="web" tabindex="-1" autocomplete="off"></label>
+      </div>
+
+      <label class="consent" for="consentimiento">
+        <input type="checkbox" id="consentimiento" name="consentimiento" value="Sí" required>
+        <span>Acepto recibir promociones por correo electrónico y que mis datos se usen solo para este fin. Puedo darme de baja en cualquier momento desde el enlace de cada correo.</span>
+      </label>
+
+      <button type="submit" id="btn">Quiero suscribirme</button>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    </form>
+
+    <p class="small">Pollería Gustitos, Av. Alfonso Ugarte #743, Cajamarca.</p>
+  </section>
+
+  <section class="card" id="gracias" hidden>
+    <h1>¡Gracias por suscribirte!</h1>
+    <p class="lead">Revisa tu bandeja de entrada: en unos minutos te llegará el correo de bienvenida. Si no lo ves, mira en Spam o Promociones.</p>
+  </section>
+</main>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzBvXeCgrMOmKcSaJWqnF4JwfDDd-cMWp0sjoromj61-bK3hQskwCLM3l3aSnAFP7KslA/exec";
+
+  const form = document.getElementById("form");
+  const msg = document.getElementById("msg");
+  const btn = document.getElementById("btn");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    msg.className = "msg"; msg.textContent = "";
+
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+    if (form.web.value) return;
+    if (SCRIPT_URL.startsWith("PEGA_AQUI")) {
+      msg.className = "msg err";
+      msg.textContent = "Falta configurar la URL de Apps Script en el código.";
+      return;
+    }
+
+    btn.disabled = true; btn.textContent = "Enviando...";
+    try {
+      const data = new URLSearchParams(new FormData(form));
+      data.delete("web");
+      await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: data });
+      // Con no-cors no se puede leer la respuesta; si no hubo error de red, se da por enviado.
+      document.getElementById("card").hidden = true;
+      document.getElementById("gracias").hidden = false;
+    } catch (err) {
+      msg.className = "msg err";
+      msg.textContent = "No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.";
+      btn.disabled = false; btn.textContent = "Quiero suscribirme";
+    }
+  });
+</script>
+</body>
+</html>
